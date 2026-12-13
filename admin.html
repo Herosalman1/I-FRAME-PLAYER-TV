@@ -217,7 +217,7 @@
         }
 
         function copyDirectShareUrl(name, btnEl) {
-            const url = BASE_SHARE_URL + '?' + encodeNameToAlphaDigits(name);
+            const url = BASE_SHARE_URL + '?' + encodeNameToAlphaDigits(name) + '-1';
             const ta = document.createElement('textarea');
             ta.value = url;
             ta.setAttribute('readonly', '');
