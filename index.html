@@ -9,6 +9,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
+        /* =========================================================
+           OFFLINE IFRAME SERVERS REGISTRY (1 TO 10 - NAME & URL)
+           1. MEGA     : https://freemoviesstreaming.site/embed/movie/1395627
+           2. CLD      : https://flaxmovies.xyz/embed/movie/1395627
+           3. PRIME    : https://embedmaster.link/d680vgv7dhiapy8k/movie/1395627
+           4. RAY      : https://www.vidy.st/movie/1395627
+           5. TET      : https://sun2.warmsquare.top/r6/ma9yIsUHLd1oEUKmveBRDx1P8ibL1Ou6DNCpLAyLCe8U6viQvZ7CUlduC_FzvklcQtX3Le8uhoVKgqZAV2x7XIrDCOCC2bym_vbCEZArOK-2O8IcPI0YWwHcxiUrkwHTfbzwHlqo7lIkWVbqCVUZPGReYQRlaJWEuTn0UsRDHC11uK8PPYqe_2UYLMriSur5Ov07t45QlcHyNpv8EGjypOCbCAzQV1TljnPjWAFBzYqPxIdt3G3Qyf0JhZrO6FouXfS4sz3XVY56wQFA3Pbt77AZH3wD3HUpMu67gmIeJjt_CMk3DPoVxN5qfUZZ--Gi-vrqDCzIlgCY1zxMdGfCmw.m3u8?s=s1.1797196738.4.rt0l8bWu2mjnrqjxsEx31i
+           6. CINEMAOS : https://cinemaos.tech/player/1395627
+           7. BANG     : https://bingeapi.st/embed/movie/1395627
+           8. VIZ      : https://vidlink.pro/movie/1395627
+           9. VIX      : https://vixsrc.to/movie/1395627
+           10. LARI    : https://cinesrc.st/embed/movie/1395627
+           ========================================================= */
+
         :root {
             --bg-main: #07090e;
             --bg-sidebar: #0e131f;
@@ -357,6 +371,32 @@
 
         const DIRECT_M3U8_5 = "https://sun2.warmsquare.top/r6/ma9yIsUHLd1oEUKmveBRDx1P8ibL1Ou6DNCpLAyLCe8U6viQvZ7CUlduC_FzvklcQtX3Le8uhoVKgqZAV2x7XIrDCOCC2bym_vbCEZArOK-2O8IcPI0YWwHcxiUrkwHTfbzwHlqo7lIkWVbqCVUZPGReYQRlaJWEuTn0UsRDHC11uK8PPYqe_2UYLMriSur5Ov07t45QlcHyNpv8EGjypOCbCAzQV1TljnPjWAFBzYqPxIdt3G3Qyf0JhZrO6FouXfS4sz3XVY56wQFA3Pbt77AZH3wD3HUpMu67gmIeJjt_CMk3DPoVxN5qfUZZ--Gi-vrqDCzIlgCY1zxMdGfCmw.m3u8?s=s1.1797196738.4.rt0l8bWu2mjnrqjxsEx31i";
 
+        /* =========================================================
+           IFRAME SERVERS MASTER LIST (A TO Z / 1 TO 10 REGISTRY)
+           1.  MEGA     : https://freemoviesstreaming.site/embed/movie/1395627
+           2.  CLD      : https://flaxmovies.xyz/embed/movie/1395627
+           3.  PRIME    : https://embedmaster.link/d680vgv7dhiapy8k/movie/1395627
+           4.  RAY      : https://www.vidy.st/movie/1395627
+           5.  TET      : https://sun2.warmsquare.top/r6/ma9yIsUHLd1oEUKmveBRDx1P8ibL1Ou6DNCpLAyLCe8U6viQvZ7CUlduC_FzvklcQtX3Le8uhoVKgqZAV2x7XIrDCOCC2bym_vbCEZArOK-2O8IcPI0YWwHcxiUrkwHTfbzwHlqo7lIkWVbqCVUZPGReYQRlaJWEuTn0UsRDHC11uK8PPYqe_2UYLMriSur5Ov07t45QlcHyNpv8EGjypOCbCAzQV1TljnPjWAFBzYqPxIdt3G3Qyf0JhZrO6FouXfS4sz3XVY56wQFA3Pbt77AZH3wD3HUpMu67gmIeJjt_CMk3DPoVxN5qfUZZ--Gi-vrqDCzIlgCY1zxMdGfCmw.m3u8?s=s1.1797196738.4.rt0l8bWu2mjnrqjxsEx31i
+           6.  CINEMAOS : https://cinemaos.tech/player/1395627
+           7.  BANG     : https://bingeapi.st/embed/movie/1395627
+           8.  VIZ      : https://vidlink.pro/movie/1395627
+           9.  VIX      : https://vixsrc.to/movie/1395627
+           10. LARI     : https://cinesrc.st/embed/movie/1395627
+           ========================================================= */
+        const IFRAME_SERVERS_REGISTRY = [
+            { no: 1,  name: "MEGA",     url: "https://freemoviesstreaming.site/embed/movie/1395627", badge: "SERVER 1" },
+            { no: 2,  name: "CLD",      url: "https://flaxmovies.xyz/embed/movie/1395627",           badge: "ADS FREE" },
+            { no: 3,  name: "PRIME",    url: "https://embedmaster.link/d680vgv7dhiapy8k/movie/1395627", badge: "SERVER 3" },
+            { no: 4,  name: "RAY",      url: "https://www.vidy.st/movie/1395627",                    badge: "HD" },
+            { no: 5,  name: "TET",      url: DIRECT_M3U8_5,                                          badge: "M3U8" },
+            { no: 6,  name: "CINEMAOS", url: "https://cinemaos.tech/player/1395627",                 badge: "SERVER 6" },
+            { no: 7,  name: "BANG",     url: "https://bingeapi.st/embed/movie/1395627",              badge: "ADS FREE" },
+            { no: 8,  name: "VIZ",      url: "https://vidlink.pro/movie/1395627",                    badge: "SERVER 8" },
+            { no: 9,  name: "VIX",      url: "https://vixsrc.to/movie/1395627",                      badge: "SERVER 9" },
+            { no: 10, name: "LARI",     url: "https://cinesrc.st/embed/movie/1395627",               badge: "ADS FREE" }
+        ];
+
         const SERVERS_LIST = [
             { id: "mega", name: "Mega", tag: "", build: (id) => `https://freemoviesstreaming.site/embed/movie/${id}` },
             { id: "cld", name: "cld", tag: "ADS FREE", tagClass: "tag-free", build: (id) => `https://flaxmovies.xyz/embed/movie/${id}` },
@@ -475,8 +515,6 @@
             ifr.src = targetUrl;
             ifr.allow = "autoplay; encrypted-media; fullscreen *; picture-in-picture *";
             ifr.allowFullscreen = true;
-            // Sandbox blocks top-level navigation (frame-busting redirects) and popup new tabs while keeping video playback working
-            ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
             ifr.setAttribute('referrerpolicy', 'no-referrer');
             playerHost.appendChild(ifr);
         }
@@ -616,14 +654,7 @@
 
             for (const src of sources) {
                 try {
-                    const res = await fetch(src, { cache: 'no-store' });
-                    if (!res.ok) continue;
-                    const payload = await res.json();
-                    let parsed = payload;
-                    if (payload && typeof payload.content === 'string') {
-                        parsed = JSON.parse(decodeURIComponent(escape(atob(payload.content.replace(/\n/g, '')))));
-                    }
-                    if (Array.isArray(parsed)) {
+                    if (Array.isArray(parsed) && parsed.length > 0) {
                         moviesList = parsed;
                         try { localStorage.setItem('hs_iframe_movies_cache', JSON.stringify(parsed)); } catch (e) {}
                         renderMovies();
@@ -641,6 +672,7 @@
                 }
             } catch (e) {}
 
+            // Offline fallback list containing Vrushakarma + all 10 Iframe Servers (1 to 10)
             moviesList = [
                 {
                     name: "Vrushakarma",
