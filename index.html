@@ -454,6 +454,9 @@
                 vid.controls = true;
                 vid.autoplay = true;
                 vid.playsInline = true;
+                vid.setAttribute('controlsList', 'nodownload noplaybackrate');
+                vid.setAttribute('disablePictureInPicture', 'true');
+                vid.oncontextmenu = (e) => { e.preventDefault(); return false; };
                 playerHost.appendChild(vid);
 
                 if (window.Hls && Hls.isSupported()) {
@@ -472,6 +475,8 @@
             ifr.src = targetUrl;
             ifr.allow = "autoplay; encrypted-media; fullscreen *; picture-in-picture *";
             ifr.allowFullscreen = true;
+            // Sandbox blocks top-level navigation (frame-busting redirects) and popup new tabs while keeping video playback working
+            ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
             ifr.setAttribute('referrerpolicy', 'no-referrer');
             playerHost.appendChild(ifr);
         }
@@ -648,6 +653,31 @@
         }
 
         loadMoviesData();
+
+        // Block right-click (context menu) across player and page
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        }, true);
+
+        videoContainer.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }, true);
+
+        // Block window.open popup redirects and anchor top-navigation redirects
+        window.open = function() {
+            return null;
+        };
+
+        document.addEventListener('click', function(e) {
+            const anchor = e.target && e.target.closest ? e.target.closest('a') : null;
+            if (anchor && anchor.href) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
     </script>
 </body>
 </html>
