@@ -423,22 +423,26 @@
             let out = '';
             for (let i = 0; i < upper.length; i++) {
                 const code = upper.charCodeAt(i);
-                if (code >= 65 && code <= 90) {
-                    out += String(code - 64);
-                } else if (code >= 48 && code <= 57) {
-                    out += upper[i];
-                }
+                if (code >= 65 && code <= 90) out += String(code - 64);
+                else if (code >= 48 && code <= 57) out += upper[i];
             }
             return out || '1';
         }
 
-        function getShareUrlForMovie(movieName) {
-            return BASE_SHARE_URL + '?' + encodeNameToAlphaDigits(movieName);
+        function getShareUrlForMovie(movieName, serverNumber = null) {
+            const code = encodeNameToAlphaDigits(movieName);
+            const srvPart = (typeof serverNumber === 'number' && serverNumber >= 1 && serverNumber <= SERVERS_LIST.length)
+                ? `-${serverNumber}`
+                : '';
+            return BASE_SHARE_URL + '?' + code + srvPart;
         }
 
-        function copyMovieShareUrl(movieName, btnEl, event) {
+        function copyMovieShareUrl(movieIndex, movieName, btnEl, event) {
             if (event) event.stopPropagation();
-            const shareUrl = getShareUrlForMovie(movieName);
+            const currentSrvNum = (movieIndex === currentIndex && currentTmdbId)
+                ? (activeServerIdx + 1)
+                : 1;
+            const shareUrl = getShareUrlForMovie(movieName, currentSrvNum);
 
             const ta = document.createElement('textarea');
             ta.value = shareUrl;
@@ -473,14 +477,18 @@
             const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
             const lastSegment = pathParts[pathParts.length - 1] || '';
 
-            const candidate = /^\d+$/.test(rawSearch) ? rawSearch
-                : (/^\d+$/.test(rawHash) ? rawHash
-                : (/^\d+$/.test(lastSegment) ? lastSegment : ''));
+            const pattern = /^(\d+)(?:-(\d+))?$/;
+            const match = rawSearch.match(pattern) || rawHash.match(pattern) || lastSegment.match(pattern);
+            if (!match) return;
 
-            if (!candidate) return;
-            const matchIdx = moviesList.findIndex(m => encodeNameToAlphaDigits(m.name) === candidate);
+            const movieCode = match[1];
+            const requestedSrvIdx = match[2]
+                ? Math.max(0, Math.min(SERVERS_LIST.length - 1, parseInt(match[2], 10) - 1))
+                : 0;
+
+            const matchIdx = moviesList.findIndex(m => encodeNameToAlphaDigits(m.name) === movieCode);
             if (matchIdx !== -1) {
-                playMovieByIndex(matchIdx);
+                playMovieByIndex(matchIdx, requestedSrvIdx);
             }
         }
 
@@ -578,16 +586,24 @@
 
         function selectServer(idx) {
             if (!currentTmdbId) return;
-            activeServerIdx = idx;
-            const srv = SERVERS_LIST[idx];
+            const safeIdx = Math.max(0, Math.min(SERVERS_LIST.length - 1, idx));
+            activeServerIdx = safeIdx;
+            const srv = SERVERS_LIST[safeIdx];
             activeServerLabel.textContent = srv.name;
             renderServerGrid();
             const finalUrl = srv.build(currentTmdbId);
             loadSourceIntoPlayer(finalUrl, Boolean(srv.isHls));
             peekServerPill();
+
+            if (currentIndex >= 0 && moviesList[currentIndex]) {
+                try {
+                    const updatedQuery = '?' + encodeNameToAlphaDigits(moviesList[currentIndex].name) + '-' + (safeIdx + 1);
+                    window.history.replaceState(null, '', updatedQuery);
+                } catch (e) {}
+            }
         }
 
-        function playMovieByIndex(idx) {
+        function playMovieByIndex(idx, preferredServerIdx = 0) {
             if (idx < 0 || idx >= moviesList.length) return;
             currentIndex = idx;
             const item = moviesList[idx];
@@ -602,12 +618,15 @@
             if (extractedId) {
                 currentTmdbId = extractedId;
                 serverPillBtn.classList.add('available');
-                selectServer(0);
+                selectServer(preferredServerIdx);
             } else {
                 currentTmdbId = null;
                 serverPillBtn.classList.remove('available');
                 toggleServerOverlay(false);
                 loadSourceIntoPlayer(item.url, false);
+                try {
+                    window.history.replaceState(null, '', '?' + encodeNameToAlphaDigits(item.name));
+                } catch (e) {}
             }
         }
 
@@ -705,9 +724,9 @@
                     const copyBtn = document.createElement('button');
                     copyBtn.type = 'button';
                     copyBtn.className = 'copy-emoji-btn';
-                    copyBtn.title = getShareUrlForMovie(m.name);
+                    copyBtn.title = getShareUrlForMovie(m.name, 1);
                     copyBtn.textContent = '🔗';
-                    copyBtn.onclick = (e) => copyMovieShareUrl(m.name, copyBtn, e);
+                    copyBtn.onclick = (e) => copyMovieShareUrl(m.originalIndex, m.name, copyBtn, e);
 
                     const playBtn = document.createElement('button');
                     playBtn.type = 'button';
