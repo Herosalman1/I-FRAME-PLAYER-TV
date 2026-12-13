@@ -10,7 +10,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
         /* =========================================================
-           OFFLINE IFRAME SERVERS REGISTRY (1 TO 10 - NAME & URL)
+           OFFLINE IFRAME SERVERS REGISTRY (SITE-WISE)
+
+           SITE 1: https://flaxfer.lol/movie/vrushakarma-1395627/watch?s=1&e=1
            1.  MEGA     : https://freemoviesstreaming.site/embed/movie/1395627
            2.  CLD      : https://flaxmovies.xyz/embed/movie/1395627
            3.  PRIME    : https://embedmaster.link/d680vgv7dhiapy8k/movie/1395627
@@ -21,13 +23,16 @@
            8.  VIZ      : https://vidlink.pro/movie/1395627
            9.  VIX      : https://vixsrc.to/movie/1395627
            10. LARI     : https://cinesrc.st/embed/movie/1395627
+
+           SITE 2: https://7reels.cc/movie/372399/watch
            11. ADROCK   : https://vidrock.net/movie/1395627
            12. VIDEASY  : https://vidy.st/movie/1395627?autoplay=true&overlay=true&color=16A085
            13. VIDFAST  : https://vidfast.vc/movie/1395627?autoPlay=true&theme=16A085&sub=en
            14. VIDBOLT  : https://vidbolt.xyz/embed/movie/1395627?autoPlay=true&color=16A085
            15. VIDSRC   : https://vidsrc.sh/embed/movie/1395627/
-           16. VIDNEST  : https://vidnest.fun/movie/1395627
-           17. VIDZEE   : https://player.vidzee.wtf/embed/movie/1395627
+           16. VIDLINK  : https://vidlink.pro/movie/1395627
+           17. VIDNEST  : https://vidnest.fun/movie/1395627
+           18. VIDZEE   : https://player.vidzee.wtf/embed/movie/1395627
            ========================================================= */
 
         :root {
@@ -407,7 +412,7 @@
 
         const DIRECT_M3U8_5 = "https://sun2.warmsquare.top/r6/ma9yIsUHLd1oEUKmveBRDx1P8ibL1Ou6DNCpLAyLCe8U6viQvZ7CUlduC_FzvklcQtX3Le8uhoVKgqZAV2x7XIrDCOCC2bym_vbCEZArOK-2O8IcPI0YWwHcxiUrkwHTfbzwHlqo7lIkWVbqCVUZPGReYQRlaJWEuTn0UsRDHC11uK8PPYqe_2UYLMriSur5Ov07t45QlcHyNpv8EGjypOCbCAzQV1TljnPjWAFBzYqPxIdt3G3Qyf0JhZrO6FouXfS4sz3XVY56wQFA3Pbt77AZH3wD3HUpMu67gmIeJjt_CMk3DPoVxN5qfUZZ--Gi-vrqDCzIlgCY1zxMdGfCmw.m3u8?s=s1.1797196738.4.rt0l8bWu2mjnrqjxsEx31i";
 
-        const SERVERS_LIST = [
+        const FLAXFER_SERVERS = [
             { id: "mega", name: "Mega", tag: "", build: (id) => `https://freemoviesstreaming.site/embed/movie/${id}` },
             { id: "cld", name: "cld", tag: "ADS FREE", tagClass: "tag-free", build: (id) => `https://flaxmovies.xyz/embed/movie/${id}` },
             { id: "prime", name: "prime", tag: "", build: (id) => `https://embedmaster.link/d680vgv7dhiapy8k/movie/${id}` },
@@ -417,15 +422,22 @@
             { id: "bang", name: "bang", tag: "ADS FREE", tagClass: "tag-free", build: (id) => `https://bingeapi.st/embed/movie/${id}` },
             { id: "viz", name: "Viz", tag: "", build: (id) => `https://vidlink.pro/movie/${id}` },
             { id: "vix", name: "vix", tag: "", build: (id) => `https://vixsrc.to/movie/${id}` },
-            { id: "lari", name: "lari", tag: "ADS FREE", tagClass: "tag-free", build: (id) => `https://cinesrc.st/embed/movie/${id}` },
+            { id: "lari", name: "lari", tag: "ADS FREE", tagClass: "tag-free", build: (id) => `https://cinesrc.st/embed/movie/${id}` }
+        ];
+
+        const SEVENREELS_SERVERS = [
             { id: "adrock", name: "ADROCK", tag: "", build: (id) => `https://vidrock.net/movie/${id}` },
             { id: "videasy", name: "VIDEASY", tag: "", build: (id) => `https://vidy.st/movie/${id}?autoplay=true&overlay=true&color=16A085` },
             { id: "vidfast", name: "VIDFAST", tag: "", build: (id) => `https://vidfast.vc/movie/${id}?autoPlay=true&theme=16A085&sub=en` },
             { id: "vidbolt", name: "VIDBOLT", tag: "", build: (id) => `https://vidbolt.xyz/embed/movie/${id}?autoPlay=true&color=16A085` },
             { id: "vidsrc", name: "VIDSRC", tag: "", build: (id) => `https://vidsrc.sh/embed/movie/${id}/` },
+            { id: "vidlink", name: "VIDLINK", tag: "", build: (id) => `https://vidlink.pro/movie/${id}` },
             { id: "vidnest", name: "VIDNEST", tag: "", build: (id) => `https://vidnest.fun/movie/${id}` },
             { id: "vidzee", name: "VIDZEE", tag: "", build: (id) => `https://player.vidzee.wtf/embed/movie/${id}` }
         ];
+
+        let activeServersGroup = FLAXFER_SERVERS;
+        const MAX_SERVERS_CAP = 10;
 
         const playerHost = document.getElementById('playerHost');
         const videoContainer = document.getElementById('videoContainer');
@@ -497,7 +509,7 @@
 
         function getShareUrlForMovie(movieName, serverNumber = null) {
             const code = encodeNameToAlphaDigits(movieName);
-            const srvPart = (typeof serverNumber === 'number' && serverNumber >= 1 && serverNumber <= SERVERS_LIST.length)
+            const srvPart = (typeof serverNumber === 'number' && serverNumber >= 1 && serverNumber <= activeServersGroup.length)
                 ? `-${serverNumber}`
                 : '';
             return BASE_SHARE_URL + '?' + code + srvPart;
@@ -549,13 +561,18 @@
 
             const movieCode = match[1];
             const requestedSrvIdx = match[2]
-                ? Math.max(0, Math.min(SERVERS_LIST.length - 1, parseInt(match[2], 10) - 1))
+                ? Math.max(0, Math.min(MAX_SERVERS_CAP - 1, parseInt(match[2], 10) - 1))
                 : 0;
 
             const matchIdx = moviesList.findIndex(m => encodeNameToAlphaDigits(m.name) === movieCode);
             if (matchIdx !== -1) {
                 playMovieByIndex(matchIdx, requestedSrvIdx);
             }
+        }
+
+        function detectServerGroup(url) {
+            if (/7reels\.cc/i.test(url)) return SEVENREELS_SERVERS;
+            return FLAXFER_SERVERS;
         }
 
         function extractMovieId(url) {
@@ -595,7 +612,7 @@
 
         function renderServerGrid() {
             serverGrid.innerHTML = '';
-            SERVERS_LIST.forEach((srv, idx) => {
+            activeServersGroup.forEach((srv, idx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'srv-card' + (idx === activeServerIdx ? ' active' : '');
@@ -655,9 +672,9 @@
 
         function selectServer(idx) {
             if (!currentTmdbId) return;
-            const safeIdx = Math.max(0, Math.min(SERVERS_LIST.length - 1, idx));
+            const safeIdx = Math.max(0, Math.min(activeServersGroup.length - 1, idx));
             activeServerIdx = safeIdx;
-            const srv = SERVERS_LIST[safeIdx];
+            const srv = activeServersGroup[safeIdx];
             activeServerLabel.textContent = srv.name;
             renderServerGrid();
             const finalUrl = srv.build(currentTmdbId);
@@ -686,6 +703,7 @@
 
             if (extractedId) {
                 currentTmdbId = extractedId;
+                activeServersGroup = detectServerGroup(item.url);
                 serverPillBtn.classList.add('available');
                 selectServer(preferredServerIdx);
             } else {
@@ -817,41 +835,52 @@
         }
 
         async function loadMoviesData() {
-            const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_FILE}?ref=main&t=${Date.now()}`;
-            const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/${DATA_FILE}?t=${Date.now()}`;
-            const sources = window.location.protocol === 'file:' ? [API_URL, RAW_URL] : [API_URL, RAW_URL, `${DATA_FILE}?t=${Date.now()}`];
-
-            for (const src of sources) {
-                try {
-                    const res = await fetch(src, { cache: 'no-store' });
-                    if (!res.ok) continue;
-                    const payload = await res.json();
-                    let parsed = payload;
-                    if (payload && typeof payload.content === 'string') {
-                        parsed = JSON.parse(decodeURIComponent(escape(atob(payload.content.replace(/\n/g, '')))));
-                    }
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        moviesList = parsed;
-                        try { localStorage.setItem('hs_iframe_movies_cache', JSON.stringify(parsed)); } catch (e) {}
-                        renderMovies();
-                        autoPlayFromDirectUrl();
-                        return;
-                    }
-                } catch (e) {}
-            }
-
+            // 1. Instant 0ms render from local cache before network even finishes
+            let hasRenderedCache = false;
             try {
                 const cached = JSON.parse(localStorage.getItem('hs_iframe_movies_cache') || 'null');
                 if (Array.isArray(cached) && cached.length > 0) {
                     moviesList = cached;
+                    hasRenderedCache = true;
                     renderMovies();
                     autoPlayFromDirectUrl();
-                    return;
                 }
             } catch (e) {}
 
-            moviesList = [];
-            renderMovies();
+            // 2. Parallel fastest-wins fetch for instant live sync
+            const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_FILE}?ref=main&t=${Date.now()}`;
+            const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/${DATA_FILE}?t=${Date.now()}`;
+            const LOCAL_URL = `${DATA_FILE}?t=${Date.now()}`;
+            const sources = window.location.protocol === 'file:' ? [API_URL, RAW_URL] : [API_URL, LOCAL_URL, RAW_URL];
+
+            const fetchSource = async (src) => {
+                const res = await fetch(src, { cache: 'no-store' });
+                if (!res.ok) throw new Error('Fetch failed');
+                const payload = await res.json();
+                let parsed = payload;
+                if (payload && typeof payload.content === 'string') {
+                    parsed = JSON.parse(decodeURIComponent(escape(atob(payload.content.replace(/\n/g, '')))));
+                }
+                if (!Array.isArray(parsed)) throw new Error('Invalid JSON');
+                return parsed;
+            };
+
+            try {
+                const freshList = await Promise.any(sources.map(fetchSource));
+                const prevJson = JSON.stringify(moviesList);
+                const nextJson = JSON.stringify(freshList);
+                if (prevJson !== nextJson || !hasRenderedCache) {
+                    moviesList = freshList;
+                    try { localStorage.setItem('hs_iframe_movies_cache', nextJson); } catch (e) {}
+                    renderMovies();
+                    if (!hasRenderedCache) autoPlayFromDirectUrl();
+                }
+            } catch (e) {
+                if (!hasRenderedCache) {
+                    moviesList = [];
+                    renderMovies();
+                }
+            }
         }
 
         loadMoviesData();
