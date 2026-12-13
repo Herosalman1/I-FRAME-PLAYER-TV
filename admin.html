@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Movies Admin Panel ⚡</title>
+    <title>Movies Admin Dashboard ⚡</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
@@ -16,7 +16,7 @@
             display: flex; flex-direction: column; min-height: 100vh; justify-content: center; align-items: center; padding: 20px;
         }
         .admin-box {
-            background: #161b22; padding: 30px 24px; border-radius: 16px; width: 100%; max-width: 520px;
+            background: #161b22; padding: 30px 24px; border-radius: 16px; width: 100%; max-width: 540px;
             border: 1px solid #ff003c; text-align: center; box-shadow: 0 15px 35px rgba(255, 0, 60, 0.15);
         }
         h2, h3 { color: #fff; font-weight: 700; letter-spacing: 0.8px; margin-bottom: 5px; }
@@ -57,6 +57,7 @@
         .pin-btn {
             flex: 1; height: 46px; background: #010409; border: 1px solid #30363d; border-radius: 10px;
             color: #8b949e; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+            transition: 0.2s;
         }
         .pin-btn.active { background: rgba(250, 204, 21, 0.14); border-color: #facc15; color: #facc15; }
 
@@ -71,29 +72,52 @@
         .btn-blue { background: #ff003c; color: #fff; margin-bottom: 0; }
         .btn-blue:hover { background: #ff1a4d; transform: translateY(-1px); }
         .btn-logout { background: #da3633; color: #fff; margin-top: 12px; padding: 10px; font-size: 12.5px; margin-bottom: 0; }
+        .btn-logout:hover { background: #f85149; }
 
         /* Modal */
         .modal { display: none; position: fixed; z-index: 999; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); align-items: center; justify-content: center; }
-        .modal-content { background: #161b22; padding: 22px; border-radius: 16px; border: 1px solid #ff003c; width: 92%; max-width: 720px; max-height: 84vh; display: flex; flex-direction: column; }
+        .modal-content { background: #161b22; padding: 22px; border-radius: 16px; border: 1px solid #ff003c; width: 92%; max-width: 780px; max-height: 85vh; display: flex; flex-direction: column; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #30363d; padding-bottom: 12px; margin-bottom: 14px; }
         .close-btn { color: #da3633; font-size: 22px; cursor: pointer; background: none; border: none; }
         #movieAdminList { overflow-y: auto; flex: 1; }
         ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+        * { -ms-overflow-style: none; scrollbar-width: none; }
 
         .folder-box { margin-bottom: 10px; background: rgba(255,255,255,0.02); border-radius: 10px; border: 1px solid #30363d; overflow: hidden; }
-        .folder-head { padding: 12px 15px; background: rgba(0,0,0,0.3); color: #fff; font-weight: 600; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .folder-head {
+            padding: 12px 15px; background: rgba(0,0,0,0.3); color: #fff; font-weight: 600; font-size: 13.5px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+        .folder-title-wrap { flex: 1; display: flex; align-items: center; cursor: pointer; min-width: 140px; }
+        .cat-count { font-size: 11px; background: rgba(0, 234, 119, 0.15); padding: 2px 9px; border-radius: 20px; color: #00ea77; margin-left: 8px; font-weight: 600; }
+        .folder-actions { display: flex; gap: 6px; }
+        .folder-actions button {
+            background: rgba(255,255,255,0.08); border: 1px solid #30363d; color: #c9d1d9; cursor: pointer;
+            font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 6px; transition: 0.2s;
+        }
+        .folder-actions button:hover { background: #d29922; color: #fff; border-color: #d29922; }
+        .folder-actions button.del-cat:hover { background: #da3633; border-color: #da3633; }
+
         .folder-body { display: none; padding: 10px; background: rgba(0,0,0,0.15); }
         .folder-body.open { display: block; }
         .movie-row {
             display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
-            background: #0d1117; border-radius: 8px; border: 1px solid #21262d; margin-bottom: 7px; gap: 10px;
+            background: #0d1117; border-radius: 8px; border: 1px solid #21262d; margin-bottom: 7px; gap: 10px; cursor: grab;
         }
-        .movie-row-title { font-size: 13px; color: #fff; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; flex: 1; }
+        .movie-row.pinned-row { background: rgba(250, 204, 21, 0.06); border-color: rgba(250, 204, 21, 0.35); }
+        .movie-row.drag-over { border-top: 3px solid #ff003c; }
+        .movie-row-left { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; }
+        .movie-row-title { font-size: 13px; color: #fff; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+        .pin-rank {
+            background: rgba(250, 204, 21, 0.18); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.45);
+            font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; flex-shrink: 0;
+        }
         .row-actions { display: flex; gap: 6px; flex-shrink: 0; }
         .row-actions button {
-            height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #30363d; color: #fff;
+            height: 28px; padding: 0 9px; border-radius: 6px; border: 1px solid #30363d; color: #fff;
             font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
         }
+        .btn-copy-row { background: #21262d; color: #fff; }
         .btn-pin-row { background: #21262d; color: #c9d1d9; }
         .btn-pin-row.active { background: #facc15; color: #000; border-color: #facc15; }
         .btn-edit-row { background: #9e6a03; border-color: #b87c04; }
@@ -119,11 +143,11 @@
         </div>
 
         <input type="text" id="mName" class="input-pro" placeholder="Movie Name (e.g. Vrushakarma)" onblur="this.value = this.value.replace(/\s?(\d{4})$/, ' ($1)')">
-        <input type="url" id="mLink" class="input-pro" placeholder="Movie URL (e.g. https://flaxfer.lol/movie/vrushakarma-1395627/watch?s=1&e=1)">
+        <input type="url" id="mLink" class="input-pro" placeholder="Address Bar / Embed URL (e.g. https://flaxfer.lol/movie/vrushakarma-1395627/watch?s=1&e=1)">
 
         <div class="row-group">
-            <select id="mCat" class="input-pro"></select>
-            <input type="text" id="newCatInput" class="input-pro" placeholder="NEW FOLDER NAME..." style="display:none; text-transform:uppercase; border-color:#00ea77;">
+            <select id="mCat" class="input-pro" onchange="autoSuggestEpisodeName()"></select>
+            <input type="text" id="newCatInput" class="input-pro" placeholder="NEW FOLDER NAME..." style="display:none; text-transform:uppercase; border-color:#00ea77;" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleNewCat();}">
             <button type="button" class="mini-btn" id="catToggleBtn" onclick="toggleNewCat()">+ NEW</button>
         </div>
 
@@ -131,14 +155,6 @@
             <button type="button" class="pin-btn" id="formPinBtn" onclick="toggleFormPin()">
                 <i class="fa-solid fa-thumbtack"></i> PIN TOP (OFF)
             </button>
-            <select id="mBadge" class="input-pro" style="flex:1; margin-bottom:0; height:46px;">
-                <option value="">NO BADGE</option>
-                <option value="HD">HD</option>
-                <option value="NEW">NEW</option>
-                <option value="4K">4K</option>
-                <option value="HINDI DUB">HINDI DUB</option>
-                <option value="FULL MOVIE">FULL MOVIE</option>
-            </select>
         </div>
 
         <button id="actionBtn" class="btn-pro btn-green" onclick="saveMovieLocal()">
@@ -177,6 +193,8 @@
 
         const myRepo = "Herosalman1/I-FRAME-PLAYER-TV";
         const fileName = "tools.json";
+        const BASE_SHARE_URL = "https://herosalman1.github.io/I-FRAME-PLAYER-TV/";
+        const MAX_PINS_PER_FOLDER = 20;
 
         let moviesArray = [];
         let fileSha = "";
@@ -185,6 +203,36 @@
         let formPinState = false;
         let savedCategories = ["MOVIES", "SOUTH MOVIES", "BOLLYWOOD", "HOLLYWOOD", "WEB SERIES"];
         let openFolders = new Set(["MOVIES"]);
+        let dragSrcIdx = null;
+
+        function encodeNameToAlphaDigits(name) {
+            const upper = String(name || '').toUpperCase();
+            let out = '';
+            for (let i = 0; i < upper.length; i++) {
+                const code = upper.charCodeAt(i);
+                if (code >= 65 && code <= 90) out += String(code - 64);
+                else if (code >= 48 && code <= 57) out += upper[i];
+            }
+            return out || '1';
+        }
+
+        function copyDirectShareUrl(name, btnEl) {
+            const url = BASE_SHARE_URL + '?' + encodeNameToAlphaDigits(name);
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+
+            if (btnEl) {
+                btnEl.textContent = '✅';
+                setTimeout(() => { btnEl.textContent = '🔗'; }, 1500);
+            }
+        }
 
         window.addEventListener('DOMContentLoaded', () => {
             if (localStorage.getItem('iframe_tv_admin_logged_in') === 'true') {
@@ -252,6 +300,24 @@
             sel.value = savedCategories.includes(selected) ? selected : savedCategories[0];
         }
 
+        function autoSuggestEpisodeName() {
+            if (editIndex !== null || isNewCatMode) return;
+            const cat = document.getElementById('mCat').value;
+            const nameInput = document.getElementById('mName');
+            const list = moviesArray.filter(m => (m.category || "MOVIES") === cat);
+            for (let i = list.length - 1; i >= 0; i--) {
+                const match = (list[i].name || "").trim().match(/^(.*?)(\d+)(\s*)$/);
+                if (match) {
+                    const nextNum = parseInt(match[2], 10) + 1;
+                    const nextStr = (match[2].length > 1 && match[2].startsWith('0'))
+                        ? String(nextNum).padStart(match[2].length, '0')
+                        : String(nextNum);
+                    nameInput.value = match[1] + nextStr + match[3];
+                    return;
+                }
+            }
+        }
+
         function toggleNewCat() {
             const sel = document.getElementById('mCat');
             const inp = document.getElementById('newCatInput');
@@ -288,47 +354,94 @@
                 : '<i class="fa-solid fa-thumbtack"></i> PIN TOP (OFF)';
         }
 
+        function applyPinToItem(targetIdx) {
+            const target = moviesArray[targetIdx];
+            if (!target) return;
+            const cat = target.category || "MOVIES";
+            const pinned = moviesArray
+                .filter((m, i) => i !== targetIdx && (m.category || "MOVIES") === cat && typeof m.pinOrder === 'number' && m.pinOrder > 0)
+                .sort((a, b) => a.pinOrder - b.pinOrder);
+
+            target.pinOrder = 1;
+            let rank = 2;
+            pinned.forEach(m => {
+                if (rank <= MAX_PINS_PER_FOLDER) { m.pinOrder = rank++; }
+                else { delete m.pinOrder; }
+            });
+        }
+
+        function removePinFromItem(targetIdx) {
+            const target = moviesArray[targetIdx];
+            if (!target) return;
+            const cat = target.category || "MOVIES";
+            delete target.pinOrder;
+            const pinned = moviesArray
+                .filter(m => (m.category || "MOVIES") === cat && typeof m.pinOrder === 'number' && m.pinOrder > 0)
+                .sort((a, b) => a.pinOrder - b.pinOrder);
+            pinned.forEach((m, i) => {
+                if (i < MAX_PINS_PER_FOLDER) m.pinOrder = i + 1;
+                else delete m.pinOrder;
+            });
+        }
+
         function saveMovieLocal() {
-            const name = document.getElementById('mName').value.trim();
+            let name = document.getElementById('mName').value.trim();
+            name = name.replace(/\s?(\d{4})$/, ' ($1)');
             const url = document.getElementById('mLink').value.trim();
             if (isNewCatMode) toggleNewCat();
             const category = document.getElementById('mCat').value || "MOVIES";
-            const badge = document.getElementById('mBadge').value;
             const actionBtn = document.getElementById('actionBtn');
 
-            if (!name || !url) {
+            const flashMsg = (html, bg, fg) => {
                 const old = actionBtn.innerHTML;
-                actionBtn.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> FILL BOTH FIELDS!";
-                actionBtn.style.background = "#da3633";
-                actionBtn.style.color = "#fff";
-                setTimeout(() => { actionBtn.innerHTML = old; actionBtn.style.background = ""; actionBtn.style.color = ""; }, 1800);
+                actionBtn.innerHTML = html;
+                actionBtn.style.background = bg;
+                actionBtn.style.color = fg;
+                setTimeout(() => {
+                    actionBtn.innerHTML = old;
+                    actionBtn.style.background = "";
+                    actionBtn.style.color = "";
+                }, 2000);
+            };
+
+            if (!name || !url) {
+                flashMsg("<i class='fa-solid fa-triangle-exclamation'></i> FILL BOTH FIELDS!", "#da3633", "#fff");
                 return;
             }
 
-            const itemObj = { name, url, category, streamType: "offline" };
-            if (badge) itemObj.badge = badge;
-            if (formPinState) itemObj.pinOrder = 1;
+            const duplicate = moviesArray.find((m, idx) => m.url === url && idx !== editIndex);
+            if (duplicate) {
+                flashMsg(`<i class='fa-solid fa-triangle-exclamation'></i> ALREADY IN ${duplicate.category}!`, "#da3633", "#fff");
+                return;
+            }
 
             if (editIndex === null) {
-                moviesArray.push(itemObj);
+                moviesArray.push({ name, url, category, streamType: "offline" });
+                const newIdx = moviesArray.length - 1;
+                if (formPinState) applyPinToItem(newIdx);
             } else {
-                moviesArray[editIndex] = itemObj;
+                const prevPin = moviesArray[editIndex].pinOrder;
+                const wasPinned = typeof prevPin === 'number' && prevPin > 0;
+                if (wasPinned && !formPinState) removePinFromItem(editIndex);
+                moviesArray[editIndex] = { name, url, category, streamType: "offline" };
+                if (formPinState) {
+                    if (wasPinned) moviesArray[editIndex].pinOrder = prevPin;
+                    else applyPinToItem(editIndex);
+                }
                 editIndex = null;
                 document.getElementById('formTitle').innerHTML = "<i class='fa-solid fa-plus-circle'></i> Add New Movie";
                 actionBtn.className = "btn-pro btn-green";
+                actionBtn.innerHTML = "<i class='fa-solid fa-plus'></i> ADD TO LIST";
             }
 
             document.getElementById('mName').value = '';
             document.getElementById('mLink').value = '';
-            document.getElementById('mBadge').value = '';
             formPinState = false;
             document.getElementById('formPinBtn').classList.remove('active');
             document.getElementById('formPinBtn').innerHTML = '<i class="fa-solid fa-thumbtack"></i> PIN TOP (OFF)';
+            openFolders.add(category);
 
-            actionBtn.innerHTML = "<i class='fa-solid fa-circle-check'></i> ADDED TO LIST ✅";
-            setTimeout(() => {
-                actionBtn.innerHTML = "<i class='fa-solid fa-plus'></i> ADD TO LIST";
-            }, 1800);
+            flashMsg("<i class='fa-solid fa-circle-check'></i> ADDED TO LIST ✅", "#00ea77", "#000");
         }
 
         function openModal() {
@@ -337,6 +450,28 @@
         }
         function closeModal() {
             document.getElementById('listModal').style.display = 'none';
+        }
+
+        function renameFolder(oldCat) {
+            const nextName = prompt(`Folder "${oldCat}" ka naya naam:`, oldCat);
+            if (!nextName || !nextName.trim()) return;
+            const formatted = nextName.trim().toUpperCase();
+            moviesArray.forEach(m => {
+                if ((m.category || "MOVIES") === oldCat) m.category = formatted;
+            });
+            savedCategories = savedCategories.map(c => c === oldCat ? formatted : c);
+            openFolders.delete(oldCat);
+            openFolders.add(formatted);
+            renderCatDropdown(formatted);
+            renderAdminList();
+        }
+
+        function deleteFolder(cat) {
+            if (!confirm(`Folder "${cat}" aur iski saari movies delete karni hain?`)) return;
+            moviesArray = moviesArray.filter(m => (m.category || "MOVIES") !== cat);
+            savedCategories = savedCategories.filter(c => c !== cat);
+            renderCatDropdown();
+            renderAdminList();
         }
 
         function renderAdminList() {
@@ -351,37 +486,75 @@
             cats.forEach(cat => {
                 const items = moviesArray
                     .map((m, idx) => ({ ...m, idx }))
-                    .filter(m => (m.category || "MOVIES") === cat);
+                    .filter(m => (m.category || "MOVIES") === cat)
+                    .sort((a, b) => {
+                        const aPin = (typeof a.pinOrder === 'number' && a.pinOrder > 0) ? a.pinOrder : Infinity;
+                        const bPin = (typeof b.pinOrder === 'number' && b.pinOrder > 0) ? b.pinOrder : Infinity;
+                        if (aPin !== bPin) return aPin - bPin;
+                        return a.idx - b.idx;
+                    });
 
                 const isOpen = openFolders.has(cat);
                 const folder = document.createElement('div');
                 folder.className = 'folder-box';
                 folder.innerHTML = `
                     <div class="folder-head">
-                        <span><i class="fa-solid ${isOpen ? 'fa-folder-open' : 'fa-folder'}" style="color:#00ea77; margin-right:8px;"></i> ${cat} (${items.length})</span>
-                        <i class="fa-solid fa-chevron-down" style="font-size:11px; color:#8b949e;"></i>
+                        <div class="folder-title-wrap">
+                            <i class="fa-solid ${isOpen ? 'fa-folder-open' : 'fa-folder'}" style="color:#00ea77; margin-right:8px;"></i>
+                            <span>${cat}</span>
+                            <span class="cat-count">${items.length}</span>
+                        </div>
+                        <div class="folder-actions">
+                            <button type="button" class="ren-cat"><i class="fa-solid fa-pen"></i> Rename</button>
+                            <button type="button" class="del-cat"><i class="fa-solid fa-trash"></i> Delete</button>
+                        </div>
                     </div>
                     <div class="folder-body ${isOpen ? 'open' : ''}"></div>
                 `;
-                folder.querySelector('.folder-head').onclick = () => {
+                folder.querySelector('.folder-title-wrap').onclick = () => {
                     if (openFolders.has(cat)) openFolders.delete(cat);
                     else openFolders.add(cat);
                     renderAdminList();
                 };
+                folder.querySelector('.ren-cat').onclick = (e) => { e.stopPropagation(); renameFolder(cat); };
+                folder.querySelector('.del-cat').onclick = (e) => { e.stopPropagation(); deleteFolder(cat); };
 
                 const body = folder.querySelector('.folder-body');
                 items.forEach(m => {
                     const isPinned = typeof m.pinOrder === 'number' && m.pinOrder > 0;
                     const row = document.createElement('div');
-                    row.className = 'movie-row';
+                    row.className = 'movie-row' + (isPinned ? ' pinned-row' : '');
+                    row.draggable = true;
                     row.innerHTML = `
-                        <div class="movie-row-title"><i class="fa-solid fa-film" style="color:#00ea77; margin-right:6px;"></i> ${m.name}</div>
+                        <div class="movie-row-left">
+                            <i class="fa-solid fa-grip-vertical" style="color:#8b949e; font-size:13px;"></i>
+                            ${isPinned ? `<span class="pin-rank">#${m.pinOrder}</span>` : ''}
+                            <div class="movie-row-title"><i class="fa-solid fa-film" style="color:#00ea77; margin-right:6px;"></i> ${m.name}</div>
+                        </div>
                         <div class="row-actions">
-                            <button class="btn-pin-row ${isPinned ? 'active' : ''}" onclick="togglePinRow(${m.idx})"><i class="fa-solid fa-thumbtack"></i></button>
-                            <button class="btn-edit-row" onclick="editMovieRow(${m.idx})"><i class="fa-solid fa-pen"></i> Edit</button>
-                            <button class="btn-del-row" onclick="deleteMovieRow(${m.idx})"><i class="fa-solid fa-trash"></i></button>
+                            <button type="button" class="btn-copy-row" title="Copy Share URL">🔗</button>
+                            <button type="button" class="btn-pin-row ${isPinned ? 'active' : ''}" onclick="togglePinRow(${m.idx})"><i class="fa-solid fa-thumbtack"></i></button>
+                            <button type="button" class="btn-edit-row" onclick="editMovieRow(${m.idx})"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" class="btn-del-row" onclick="deleteMovieRow(${m.idx})"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     `;
+                    const copyBtn = row.querySelector('.btn-copy-row');
+                    copyBtn.onclick = () => copyDirectShareUrl(m.name, copyBtn);
+
+                    row.addEventListener('dragstart', () => { dragSrcIdx = m.idx; });
+                    row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('drag-over'); });
+                    row.addEventListener('dragleave', () => { row.classList.remove('drag-over'); });
+                    row.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        row.classList.remove('drag-over');
+                        if (dragSrcIdx === null || dragSrcIdx === m.idx) return;
+                        const moved = moviesArray.splice(dragSrcIdx, 1)[0];
+                        moved.category = moviesArray[m.idx] ? moviesArray[m.idx].category : cat;
+                        moviesArray.splice(m.idx, 0, moved);
+                        dragSrcIdx = null;
+                        renderAdminList();
+                    });
+
                     body.appendChild(row);
                 });
                 box.appendChild(folder);
@@ -391,8 +564,8 @@
         function togglePinRow(idx) {
             const item = moviesArray[idx];
             if (!item) return;
-            if (item.pinOrder) delete item.pinOrder;
-            else item.pinOrder = 1;
+            if (typeof item.pinOrder === 'number' && item.pinOrder > 0) removePinFromItem(idx);
+            else applyPinToItem(idx);
             renderAdminList();
         }
 
@@ -403,7 +576,6 @@
             document.getElementById('mName').value = item.name || '';
             document.getElementById('mLink').value = item.url || '';
             renderCatDropdown(item.category || 'MOVIES');
-            document.getElementById('mBadge').value = item.badge || '';
             formPinState = Boolean(item.pinOrder);
             document.getElementById('formPinBtn').classList.toggle('active', formPinState);
             document.getElementById('formPinBtn').innerHTML = formPinState
@@ -418,6 +590,8 @@
         }
 
         function deleteMovieRow(idx) {
+            if (!confirm("Pakka is movie ko delete karna hai?")) return;
+            if (moviesArray[idx] && moviesArray[idx].pinOrder) removePinFromItem(idx);
             moviesArray.splice(idx, 1);
             renderAdminList();
         }
