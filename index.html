@@ -33,6 +33,9 @@
            16. VIDLINK  : https://vidlink.pro/movie/1395627
            17. VIDNEST  : https://vidnest.fun/movie/1395627
            18. VIDZEE   : https://player.vidzee.wtf/embed/movie/1395627
+
+           SITE 3: https://plyx.cc/watch/movie/1510775?t=70
+           19. PLYX     : https://x7k.plyx.cc/media-proxy?g=https%3A%2F%2Fimg1.hscow.com%2Fhls%2Fb1af30059cb6b6d0328028ffe53608bfe3f2592e%2F720%2Findex_287.m3u8%3FExpires%3D1797190005%26KeyName%3DSignature%3Du8ZbbUvvnTxpnajc_nM-5ArSf-pPAAnoCZj5L5nMvqfuvZPFMLO4YSkFH59jRJsNElBrEo10Je10YPGbZGs6CQ%3D%3D
            ========================================================= */
 
         :root {
@@ -436,6 +439,12 @@
             { id: "vidzee", name: "VIDZEE", tag: "", build: (id) => `https://player.vidzee.wtf/embed/movie/${id}` }
         ];
 
+        const PLYX_STREAM_URL = "https://x7k.plyx.cc/media-proxy?g=https%3A%2F%2Fimg1.hscow.com%2Fhls%2Fb1af30059cb6b6d0328028ffe53608bfe3f2592e%2F720%2Findex_287.m3u8%3FExpires%3D1797190005%26KeyName%3DSignature%3Du8ZbbUvvnTxpnajc_nM-5ArSf-pPAAnoCZj5L5nMvqfuvZPFMLO4YSkFH59jRJsNElBrEo10Je10YPGbZGs6CQ%3D%3D";
+
+        const PLYX_SERVERS = [
+            { id: "plyx", name: "PLYX", tag: "HD", tagClass: "tag-hd", isHls: true, build: () => PLYX_STREAM_URL }
+        ];
+
         let activeServersGroup = FLAXFER_SERVERS;
         const MAX_SERVERS_CAP = 10;
 
@@ -572,6 +581,7 @@
 
         function detectServerGroup(url) {
             if (/7reels\.cc/i.test(url)) return SEVENREELS_SERVERS;
+            if (/plyx\.cc/i.test(url)) return PLYX_SERVERS;
             return FLAXFER_SERVERS;
         }
 
