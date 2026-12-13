@@ -231,6 +231,11 @@
             display: flex; align-items: center; justify-content: center; flex: 1; transition: 0.2s; white-space: nowrap; height: 38px; gap: 6px;
         }
         .ctrl-btn:hover { background: rgba(255,255,255,0.1); }
+        .ctrl-btn.main-play {
+            background: var(--accent-red); border-color: var(--accent-red); padding: 9px 16px;
+            box-shadow: 0 3px 10px var(--accent-glow); flex: 1.2;
+        }
+        .ctrl-btn.main-play:hover { background: #ff1a26; }
 
         /* Sidebar - Only Movies Category */
         .sidebar {
@@ -360,6 +365,7 @@
 
             <div class="player-controls-bar">
                 <button type="button" class="ctrl-btn" onclick="playPrevMovie()"><i class="fa-solid fa-backward-step"></i> Prev</button>
+                <button type="button" class="ctrl-btn main-play" id="playPauseBtn" onclick="togglePausePlay()"><i class="fa-solid fa-pause" id="playPauseIcon"></i> <span id="playPauseText">Pause</span></button>
                 <button type="button" class="ctrl-btn" onclick="playNextMovie()">Next <i class="fa-solid fa-forward-step"></i></button>
                 <button type="button" class="ctrl-btn" onclick="toggleFullScreen()"><i class="fa-solid fa-expand"></i></button>
             </div>
@@ -417,6 +423,46 @@
         let activeServerIdx = 0;
         let hlsInstance = null;
         let pillPeekTimer = null;
+        let isPlayerPaused = false;
+
+        function syncPlayPauseUI(paused) {
+            isPlayerPaused = Boolean(paused);
+            const icon = document.getElementById('playPauseIcon');
+            const text = document.getElementById('playPauseText');
+            if (icon) icon.className = isPlayerPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+            if (text) text.textContent = isPlayerPaused ? 'Play' : 'Pause';
+        }
+
+        function togglePausePlay() {
+            const vid = playerHost.querySelector('video');
+            if (vid) {
+                if (vid.paused) {
+                    vid.play().catch(() => {});
+                    syncPlayPauseUI(false);
+                } else {
+                    vid.pause();
+                    syncPlayPauseUI(true);
+                }
+                return;
+            }
+            const ifr = playerHost.querySelector('iframe');
+            if (ifr) {
+                const nextPaused = !isPlayerPaused;
+                syncPlayPauseUI(nextPaused);
+                const cmd = nextPaused ? 'pause' : 'play';
+                if (ifr.contentWindow) {
+                    const payloads = [
+                        { event: 'command', func: cmd, args: [] },
+                        { action: cmd, type: cmd, method: cmd },
+                        { command: cmd },
+                        cmd
+                    ];
+                    payloads.forEach(p => {
+                        try { ifr.contentWindow.postMessage(typeof p === 'string' ? p : JSON.stringify(p), '*'); } catch (e) {}
+                    });
+                }
+            }
+        }
 
         // A=1, B=2, C=3 ... Z=26 encoder (e.g., VRUSHAKARMA -> 221821198111118131)
         function encodeNameToAlphaDigits(name) {
@@ -563,6 +609,8 @@
                 vid.setAttribute('controlsList', 'nodownload noplaybackrate');
                 vid.setAttribute('disablePictureInPicture', 'true');
                 vid.oncontextmenu = (e) => { e.preventDefault(); return false; };
+                vid.addEventListener('play', () => syncPlayPauseUI(false));
+                vid.addEventListener('pause', () => syncPlayPauseUI(true));
                 playerHost.appendChild(vid);
 
                 if (window.Hls && Hls.isSupported()) {
@@ -583,6 +631,7 @@
             ifr.allowFullscreen = true;
             ifr.setAttribute('referrerpolicy', 'no-referrer');
             playerHost.appendChild(ifr);
+            syncPlayPauseUI(false);
         }
 
         function selectServer(idx) {
