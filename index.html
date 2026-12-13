@@ -21,6 +21,13 @@
            8.  VIZ      : https://vidlink.pro/movie/1395627
            9.  VIX      : https://vixsrc.to/movie/1395627
            10. LARI     : https://cinesrc.st/embed/movie/1395627
+           11. ADROCK   : https://vidrock.net/movie/1395627
+           12. VIDEASY  : https://vidy.st/movie/1395627?autoplay=true&overlay=true&color=16A085
+           13. VIDFAST  : https://vidfast.vc/movie/1395627?autoPlay=true&theme=16A085&sub=en
+           14. VIDBOLT  : https://vidbolt.xyz/embed/movie/1395627?autoPlay=true&color=16A085
+           15. VIDSRC   : https://vidsrc.sh/embed/movie/1395627/
+           16. VIDNEST  : https://vidnest.fun/movie/1395627
+           17. VIDZEE   : https://player.vidzee.wtf/embed/movie/1395627
            ========================================================= */
 
         :root {
@@ -147,11 +154,11 @@
         .server-selector-overlay.open { display: flex; }
         .server-overlay-head {
             width: 100%;
-            max-width: 460px;
+            max-width: 500px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             color: #fff;
             font-size: 13px;
             font-weight: 800;
@@ -173,21 +180,26 @@
         }
         .server-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 9px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
             width: 100%;
-            max-width: 460px;
+            max-width: 500px;
+            max-height: 72%;
+            overflow-y: auto;
+        }
+        @media (max-width: 480px) {
+            .server-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         .srv-card {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 10px 13px;
-            border-radius: 12px;
+            padding: 8px 10px;
+            border-radius: 10px;
             background: #0c101a;
             border: 1px solid rgba(255, 255, 255, 0.09);
             color: #f1f5f9;
-            font-size: 12.5px;
+            font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -405,7 +417,14 @@
             { id: "bang", name: "bang", tag: "ADS FREE", tagClass: "tag-free", build: (id) => `https://bingeapi.st/embed/movie/${id}` },
             { id: "viz", name: "Viz", tag: "", build: (id) => `https://vidlink.pro/movie/${id}` },
             { id: "vix", name: "vix", tag: "", build: (id) => `https://vixsrc.to/movie/${id}` },
-            { id: "lari", name: "lari", tag: "ADS FREE", tagClass: "tag-free", build: (id) => `https://cinesrc.st/embed/movie/${id}` }
+            { id: "lari", name: "lari", tag: "ADS FREE", tagClass: "tag-free", build: (id) => `https://cinesrc.st/embed/movie/${id}` },
+            { id: "adrock", name: "ADROCK", tag: "", build: (id) => `https://vidrock.net/movie/${id}` },
+            { id: "videasy", name: "VIDEASY", tag: "", build: (id) => `https://vidy.st/movie/${id}?autoplay=true&overlay=true&color=16A085` },
+            { id: "vidfast", name: "VIDFAST", tag: "", build: (id) => `https://vidfast.vc/movie/${id}?autoPlay=true&theme=16A085&sub=en` },
+            { id: "vidbolt", name: "VIDBOLT", tag: "", build: (id) => `https://vidbolt.xyz/embed/movie/${id}?autoPlay=true&color=16A085` },
+            { id: "vidsrc", name: "VIDSRC", tag: "", build: (id) => `https://vidsrc.sh/embed/movie/${id}/` },
+            { id: "vidnest", name: "VIDNEST", tag: "", build: (id) => `https://vidnest.fun/movie/${id}` },
+            { id: "vidzee", name: "VIDZEE", tag: "", build: (id) => `https://player.vidzee.wtf/embed/movie/${id}` }
         ];
 
         const playerHost = document.getElementById('playerHost');
@@ -831,15 +850,8 @@
                 }
             } catch (e) {}
 
-            moviesList = [
-                {
-                    name: "Vrushakarma",
-                    url: "https://flaxfer.lol/movie/vrushakarma-1395627/watch?s=1&e=1",
-                    category: "MOVIES"
-                }
-            ];
+            moviesList = [];
             renderMovies();
-            autoPlayFromDirectUrl();
         }
 
         loadMoviesData();
