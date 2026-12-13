@@ -442,7 +442,10 @@
         const PLYX_STREAM_URL = "https://x7k.plyx.cc/media-proxy?g=https%3A%2F%2Fimg1.hscow.com%2Fhls%2Fb1af30059cb6b6d0328028ffe53608bfe3f2592e%2F720%2Findex_287.m3u8%3FExpires%3D1797190005%26KeyName%3DSignature%3Du8ZbbUvvnTxpnajc_nM-5ArSf-pPAAnoCZj5L5nMvqfuvZPFMLO4YSkFH59jRJsNElBrEo10Je10YPGbZGs6CQ%3D%3D";
 
         const PLYX_SERVERS = [
-            { id: "plyx", name: "PLYX", tag: "HD", tagClass: "tag-hd", isHls: true, build: () => PLYX_STREAM_URL }
+            { id: "plyx", name: "PLYX", tag: "HD", tagClass: "tag-hd", isHls: true, build: (id) => id === "1510775" ? PLYX_STREAM_URL : `https://plyx.cc/watch/movie/${id}` },
+            { id: "vidlink_plyx", name: "VIDLINK", tag: "", build: (id) => `https://vidlink.pro/movie/${id}` },
+            { id: "vidsrc_plyx", name: "VIDSRC", tag: "", build: (id) => `https://vidsrc.sh/embed/movie/${id}/` },
+            { id: "videasy_plyx", name: "VIDEASY", tag: "", build: (id) => `https://vidy.st/movie/${id}` }
         ];
 
         let activeServersGroup = FLAXFER_SERVERS;
